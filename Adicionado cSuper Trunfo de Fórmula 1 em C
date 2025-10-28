@@ -1,0 +1,100 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+typedef struct {
+    char nome[32];
+    int potencia;       // Potência do carro
+    int aerodinamica;   // Eficiência aerodinâmica
+    int estrategia;     // Inteligência/estratégia da equipe
+} Equipe;
+
+void exibirEquipe(const Equipe *e) {
+    printf("---------------\n");
+    printf("Equipe: %s\n", e->nome);
+    printf("Potência: %d\n", e->potencia);
+    printf("Aerodinâmica: %d\n", e->aerodinamica);
+    printf("Estratégia: %d\n", e->estrategia);
+    printf("---------------\n");
+}
+
+int lerInteiro(const char *prompt, int min, int max) {
+    int x;
+    int ok;
+    do {
+        printf("%s", prompt);
+        ok = scanf("%d", &x);
+        while (getchar() != '\n'); // limpa o buffer
+        if (!ok || x < min || x > max) {
+            printf("Entrada inválida! Digite um número entre %d e %d.\n", min, max);
+        }
+    } while (!ok || x < min || x > max);
+    return x;
+}
+
+int main(void) {
+    srand((unsigned)time(NULL));
+
+    // Baralho de equipes de F1 (2025)
+    Equipe grid[] = {
+        {"Ferrari",      92, 85, 88},
+        {"Mercedes",     89, 87, 90},
+        {"Red Bull",     95, 90, 86},
+        {"McLaren",      88, 84, 82},
+        {"Aston Martin", 83, 80, 79},
+        {"Williams",     76, 78, 81},
+        {"Alpine",       80, 82, 77},
+        {"RB",           78, 79, 75}
+    };
+    const int N = (int)(sizeof(grid) / sizeof(grid[0]));
+
+    printf("===== SUPER TRUNFO FÓRMULA 1 =====\n\n");
+
+    printf("Equipes disponíveis:\n");
+    for (int i = 0; i < N; i++) {
+        printf("%d) %s\n", i + 1, grid[i].nome);
+    }
+    int idxJogador = lerInteiro("\nEscolha sua equipe (1 a N): ", 1, N) - 1;
+
+    int idxCpu;
+    do {
+        idxCpu = rand() % N;
+    } while (idxCpu == idxJogador);
+
+    const Equipe *jogador = &grid[idxJogador];
+    const Equipe *cpu = &grid[idxCpu];
+
+    printf("\nSua equipe:\n");
+    exibirEquipe(jogador);
+
+    printf("Escolha um atributo para competir:\n");
+    printf("1 - Potência do carro\n");
+    printf("2 - Aerodinâmica\n");
+    printf("3 - Estratégia da equipe\n");
+    int atributo = lerInteiro("Opção: ", 1, 3);
+
+    int valJog = 0, valCpu = 0;
+    const char *atribNome = "";
+    switch (atributo) {
+        case 1: valJog = jogador->potencia;     valCpu = cpu->potencia;     atribNome = "POTÊNCIA"; break;
+        case 2: valJog = jogador->aerodinamica; valCpu = cpu->aerodinamica; atribNome = "AERODINÂMICA"; break;
+        case 3: valJog = jogador->estrategia;   valCpu = cpu->estrategia;   atribNome = "ESTRATÉGIA"; break;
+        default: printf("Opção inválida.\n"); return 0;
+    }
+
+    printf("\nAtributo escolhido: %s\n", atribNome);
+    printf("\nEquipe do COMPUTADOR:\n");
+    exibirEquipe(cpu);
+
+    printf("Resultado: ");
+    if (valJog > valCpu) {
+        printf("🏁 Você venceu! (%d vs %d)\n", valJog, valCpu);
+    } else if (valJog < valCpu) {
+        printf("❌ Você perdeu! (%d vs %d)\n", valJog, valCpu);
+    } else {
+        printf("🤝 Empate! (%d vs %d)\n", valJog, valCpu);
+    }
+
+    return 0;
+}
